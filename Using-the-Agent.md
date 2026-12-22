@@ -1,48 +1,48 @@
 # Using the Agent
 
-Once installed, Web Print Agent sits silently in the notification area until a web page asks for printer access.
+The agent runs in the notification area. It starts without a window.
 
-## The tray menu
+## The tray icon
 
-Right-clicking the printer icon in the tray opens a small menu:
+A click on the icon opens the panel. Launching the agent again from the Start menu does the same. Closing the panel leaves the agent running.
+
+A right-click opens a menu:
 
 | Item | Effect |
 |------|--------|
-| **Status…** | Shows whether the agent is running and on which port (`wss://127.0.0.1:<port>`). |
-| **Authorized origins…** | Opens the management window for the per-origin allowlist (see below). |
-| **Open logs** | Opens `%APPDATA%\PrintAgent\logs\` in Explorer. Daily-rotated text files, useful when reporting an issue. |
-| **Quit** | Stops the agent. The startup shortcut still launches it on next sign-in. |
+| **Open** | Opens the panel. |
+| **Check for updates** | Opens the Status page and looks for a new version. |
+| **Open logs** | Opens the folder of the logs, `%APPDATA%\PrintAgent\logs`. |
+| **Quit** | Stops the agent, after the prints in progress (20 seconds at most). |
 
-## The pairing prompt
+## The panel
 
-The first time a given web origin (scheme + host + port, e.g. `https://app.example.com`) calls `connect()`, the agent shows a centered Windows dialog:
+- **Status** shows the listening address, the version and the updates. Below, the latest prints have their time, site, printer and result, with the error of a failed one. The list holds the last 50 prints since the agent started. It is not saved.
+- **Printers** shows each installed printer, its state and which one is the default. **Test page** prints a page on it.
+- **Authorized sites** lists the sites that can print. **Remove** takes one away, **Remove all** takes them all away, both after a confirmation. It takes effect at once, even if the page is connected. Prints that are already queued still come out. The site has to ask again to print.
+- **Settings** has **Start with Windows** (off by default), **Automatic updates** (on by default), the logs and the version.
 
+The panel is in English or French, like Windows, and follows its light or dark theme.
+
+## The authorization prompt
+
+The first time a site connects (scheme, host and port, for example `https://app.example.com`), Windows shows this question:
+
+> Allow this site to print?
+>
 > "https://app.example.com" is requesting access to your local printers.
 
-Two buttons:
+- **Allow** adds the site to the authorized sites. It does not ask again until you remove it.
+- **Refuse** rejects it. The site is then refused without a prompt for 5 minutes, so that a page cannot keep asking.
 
-- **Allow** — the origin is added to the persistent allowlist; the connection proceeds.
-- **Refuse** — the origin is rejected and put on a short cooldown (default: 5 minutes) so a malicious page cannot spam the prompt. During cooldown, every connection attempt from that origin is rejected without a prompt.
+Without an answer, the request is refused after 60 seconds. Both durations can be changed: see [Configuration](Configuration).
 
-If you do not click anything, the prompt times out after 60 seconds (configurable) and the request is treated as refused.
+## Notifications
 
-A reused origin that has been allowed once never sees the prompt again until you remove it from the allowlist.
+A Windows notification appears when a print fails, with the printer and the error, and when an update is ready.
 
-## Managing authorized origins
+## Your documents
 
-Right-click the tray icon → **Authorized origins…**
+Each PDF is written to your temporary folder, printed by SumatraPDF, then deleted. If the agent stopped before it could delete one, it does so at a later start, once the file is 24 hours old. The list of the prints and the logs never contain the document.
 
-The window lists every origin you have allowed, in insertion order. Buttons:
-
-- **Refresh** — re-reads the allowlist from disk (useful if you edited the file by hand).
-- **Remove selected** — deletes one or more selected origins from the allowlist. They will see the pairing prompt again on their next connection.
-- **Remove all** — clears the entire allowlist. Confirmation required.
-- **Close** — closes the window. The tray icon stays.
-
-The allowlist is stored at `%APPDATA%\PrintAgent\config.json`.
-
-## What the agent does *not* do
-
-- It does not show any UI during a print job. PDFs are sent silently to the chosen printer.
-- It does not store the PDFs you print. Each job is written to `%TEMP%\printagent-<guid>.pdf`, sent to SumatraPDF, then deleted. Orphan temp files older than 24 hours are cleaned up at startup.
-- It does not phone home, fetch updates automatically, or report telemetry.
+The agent sends no statistics. It only contacts GitHub, to look for updates.

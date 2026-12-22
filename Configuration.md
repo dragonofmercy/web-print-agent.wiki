@@ -1,53 +1,63 @@
 # Configuration
 
-The agent reads `appsettings.json` from its install directory at startup. The file is small and only the keys you want to override need to be present.
+Start with Windows and automatic updates are in the settings of the panel. Everything else has a default value, which an optional file can change.
 
-## Default file
+## appsettings.json
+
+The setup does not create this file. To change a default, create `appsettings.json` in the folder of the agent, `%LOCALAPPDATA%\Programs\PrintAgent`, with the keys you need. For example:
 
 ```json
 {
   "PrintAgent": {
-    "PortRange": [8443, 8444, 8445, 8446, 8447],
-    "MaxMessageBytes": 20971520,
-    "MaxJobsPerConnection": 5,
-    "PairingPromptTimeoutSeconds": 60,
-    "PairingRefusalCooldownMinutes": 5,
-    "AllowInsecureOrigins": false,
-    "LogLevel": "Information",
-    "Language": "auto"
+    "Language": "fr",
+    "MaxRunSeconds": 120
   }
 }
 ```
 
-## Keys
-
 | Key | Type | Default | Effect |
 |-----|------|---------|--------|
-| `PortRange` | `int[]` | `[8443..8447]` | Ordered list of TCP ports to try, in order, until one binds. Clients must use the same range. |
-| `MaxMessageBytes` | `int` | `20971520` (20 MiB) | Hard cap on a single WebSocket frame. PDFs above this return `InvalidParams`. |
-| `MaxJobsPerConnection` | `int` | `5` | Pending-or-running jobs on a single WebSocket. Beyond this, `print` returns `RateLimited`. |
-| `PairingPromptTimeoutSeconds` | `int` | `60` | If the user does not click within this window, the prompt is treated as **Refuse**. |
-| `PairingRefusalCooldownMinutes` | `int` | `5` | After a refused or timed-out prompt, the same origin gets `OriginNotAuthorized` without a new prompt for this duration. |
-| `AllowInsecureOrigins` | `bool` | `false` | If `true`, accept connections from `http://` origins. **Use only for local dev.** |
-| `LogLevel` | `string` | `"Information"` | Serilog level — `Verbose`, `Debug`, `Information`, `Warning`, `Error`, `Fatal`. |
-| `Language` | `string` | `"auto"` | UI language. `"auto"` follows the OS UI culture. Otherwise an IETF tag (`"en"`, `"fr"`, `"fr-FR"`). Falls back to OS default if the tag is unknown. |
+| `PortRange` | `int[]` | `[8443, 8444, 8445, 8446, 8447]` | Ports to try, in order. The agent listens on the first free one. The clients must use the same list. |
+| `MaxMessageBytes` | `int` | `20971520` (20 MiB) | Largest WebSocket message. A larger one closes the connection. Base64 adds a third to the size of a PDF, so the default accepts PDFs of about 15 MiB. |
+| `MaxJobsPerConnection` | `int` | `5` | Prints waiting or running for one connection. Beyond that, `print` returns `RateLimited`. |
+| `MaxQueuedJobs` | `int` | `100` | Length of the print queue, all sites together. When it is full, `print` waits for a place. |
+| `MaxActiveConnections` | `int` | `32` | Open WebSocket connections. The next ones are refused with HTTP status 503. |
+| `MaxRunSeconds` | `int` | `60` | Longest time for one print. SumatraPDF is then stopped and the print fails. |
+| `PairingPromptTimeoutSeconds` | `int` | `60` | Without an answer within this time, the authorization is refused. |
+| `PairingRefusalCooldownMinutes` | `int` | `5` | After a refusal, the site is refused without a prompt for this time. |
+| `AllowInsecureOrigins` | `bool` | `false` | `true` also accepts `http://` sites, which still need an authorization. **For local development only.** |
+| `LogLevel` | `string` | `"Information"` | `Verbose`, `Debug`, `Information`, `Warning`, `Error` or `Fatal`. |
+| `Language` | `string` | `"auto"` | `"en"` or `"fr"`, also with a region (`"fr-CH"`). `"auto"` or another value follows Windows. |
+| `UpdateCheckIntervalHours` | `int` | `6` | Time between two checks for updates. |
+| `UpdateInitialDelaySeconds` | `int` | `30` | Time between the start of the agent and the first check. |
 
-Unknown keys are ignored. Removing a key restores its default.
+Key names are case-sensitive. Unknown keys are ignored, including `UpdateRepoUrl` and `UpdateAllowPrerelease` of version 0.1.x. A key left out keeps its default.
 
-## Editing safely
+The file is read when the agent starts: after a change, choose **Quit** in the menu of the tray icon, then launch the agent again. If the file is invalid, for example because of a missing comma or a wrong type, the agent ignores all of it and writes a warning in the logs.
 
-The file is read once at agent startup. After saving changes, **right-click the tray icon → Quit**, then relaunch the agent (it will be relaunched automatically at next sign-in if you do not need it sooner — there is also a Startup shortcut).
+Updates keep this file. Uninstalling deletes it.
 
-A malformed `appsettings.json` causes the agent to fall back to defaults and log an error in `%APPDATA%\PrintAgent\logs\`.
+## Data of the agent
 
-## Per-user runtime data
+The agent keeps its data in `%APPDATA%\PrintAgent`:
 
-Independent of `appsettings.json`, the agent stores runtime state under `%APPDATA%\PrintAgent\`:
+| File or folder | Contents |
+|----------------|----------|
+| `config.json` | The settings below. |
+| `cert.der` | The certificate for `localhost`. If you delete it, the agent creates another one at its next start. |
+| `key.dpapi` | The private key of the certificate, encrypted for your Windows user. |
+| `logs\` | One text file per day. The last 14 are kept. |
 
-| File / folder | Contents |
-|---------------|----------|
-| `config.json` | Authorized origins list and last-bound port. Plain JSON, safe to inspect, removable to reset. |
-| `cert.pfx` | The self-signed certificate (DPAPI-protected password). Removing it forces regeneration on next launch. |
-| `cert.pfx.pwd` | DPAPI-encrypted password for `cert.pfx`. |
-| `bin/SumatraPDF.exe` | Extracted at first run from the embedded resource. |
-| `logs/` | Daily-rotated text logs. |
+`config.json` holds:
+
+| Key | Contents |
+|-----|----------|
+| `AllowedOrigins` | The authorized sites. |
+| `AutoUpdate` | Automatic updates, `true` by default. The same setting as in the panel. |
+| `CertThumbprint` | The certificate in use. |
+| `StaleCertThumbprints` | Old certificates that Windows still trusts, which the agent tries to remove at each start. |
+| `LastUpdateAttempt` | The last version installed without a click. It is tried only once. |
+
+Use the panel to change the sites and the automatic updates. If you edit the file by hand, quit the agent first, and leave the two certificate keys alone: the agent needs them to remove its certificates when you uninstall it.
+
+Downloaded updates are in `%LOCALAPPDATA%\PrintAgent\updates`.

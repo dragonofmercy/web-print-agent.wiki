@@ -19,7 +19,7 @@ import { PrintAgent } from '@/lib/printagent-client'
 
 The client has no runtime dependencies. It expects a browser environment with `WebSocket`.
 
-> **Page must be HTTPS.** The agent rejects `http://` origins by default (mixed-content rules also forbid `wss://` from `http://` pages). Serve your app over `https://` — a local self-signed `https://*.dev.localhost` works fine in dev.
+> **The page must be served over HTTPS.** The agent refuses `http://` sites by default. For local development, serve the page over HTTPS too, or set `AllowInsecureOrigins` in [appsettings.json](Configuration).
 
 ## Quick start
 
@@ -53,11 +53,13 @@ new PrintAgent({
     handshakeTimeoutMs?:      30_000,
     reconnectInitialDelayMs?: 1_000,
     reconnectMaxDelayMs?:     30_000,
-    clientVersion?:           '0.1.0',
+    clientVersion?:           '0.2.0',
 })
 ```
 
-The defaults work in every supported configuration; override only if you have changed the agent's `PortRange` in `appsettings.json`.
+Change `portRange` only if you changed `PortRange` in the `appsettings.json` of the agent.
+
+`handshakeTimeoutMs` is the longest wait for the answer to any request. The authorization prompt stays open for 60 seconds, so with the default of 30 seconds `connect()` can reject while the user is still reading it. Pass `65_000` to give the user all the time.
 
 ## API
 
@@ -68,12 +70,12 @@ Opens the WebSocket on the first reachable port from `portRange`, then sends `ag
 ```ts
 interface AgentHelloResult {
     agentVersion: string;
-    capabilities: string[];           // e.g. ["job-events", "paper-sizes"]
+    capabilities: string[];           // ["getLocalPrinters", "print", "getJobStatus"]
     jobEventsSupported: boolean;
 }
 ```
 
-Rejects if no port is reachable, the handshake times out, or the user refuses (or times out) the pairing prompt — the rejection carries an `RpcError` with `code === -32000` (OriginNotAuthorized).
+Rejects if no port answers, if `handshakeTimeoutMs` elapses, or if the user refuses the site. In the last case the error is an `RpcError` with `code === -32000` (OriginNotAuthorized).
 
 ### `getLocalPrinters(): Promise<PrinterInfo[]>`
 
@@ -81,12 +83,13 @@ Rejects if no port is reachable, the handshake times out, or the user refuses (o
 interface PrinterInfo {
     name: string;
     isDefault: boolean;
-    status: string;        // "Available", "Offline", "Paper Out", ...
+    status: string;        // "Idle", "Printing", "Offline", ...
     paperSizes: string[];  // e.g. ["A4", "Letter", "A5"]
+    bins?: string[];       // paper trays, absent before agent 0.2.0
 }
 ```
 
-The list is fresh — it queries Windows on every call.
+The agent asks Windows on every call.
 
 ### `print(req: PrintRequest): Promise<{ jobId: string }>`
 
@@ -101,11 +104,25 @@ interface PrintOptions {
     copies?: number;                              // default 1
     paperSize?: string;                           // default: printer's preferred size
     color?: boolean;                              // default true (false = monochrome)
-    orientation?: 'portrait' | 'landscape';       // default: PDF's native orientation
+    orientation?: 'portrait' | 'landscape';
+    duplex?: 'none' | 'long' | 'short';           // the edge the pages turn on
+    bin?: string;                                 // a name of PrinterInfo.bins, or the number of the tray
+    pages?: string;                               // e.g. "1-3,5"
+    scale?: 'fit' | 'shrink' | 'noscale';         // noscale = real size, for labels
 }
 ```
 
-Resolves immediately with a `jobId` after the agent has accepted the request. The actual print happens asynchronously — listen to `job.statusChanged` to follow it.
+`duplex`, `bin`, `pages` and `scale` need agent 0.2.0 or later. An older agent ignores them, so check `agentVersion` when they matter. The [protocol page](JSON-RPC-Protocol#print) has the accepted values. An invalid one rejects with code -32602.
+
+Resolves with a `jobId` once the agent has accepted the request. The document is printed afterwards: listen to `job.statusChanged` to follow it.
+
+```ts
+// A label at its real size
+await pa.print({ printerName: 'Label printer', pdfBase64, options: { scale: 'noscale' } })
+
+// Pages 1 to 3, double-sided, from the second tray
+await pa.print({ printerName, pdfBase64, options: { pages: '1-3', duplex: 'long', bin: 'Tray 2' } })
+```
 
 ### `getJobStatus(jobId): Promise<{ status, error? }>`
 
@@ -122,13 +139,15 @@ If the job failed, `error` carries a short human-readable message.
 | Event | Payload |
 |-------|---------|
 | `'job.statusChanged'` | `{ jobId, status, error? }` |
-| `'printers.changed'`  | `null` (notification — re-query `getLocalPrinters` if you cache the list) |
+| `'printers.changed'`  | `{}` (call `getLocalPrinters()` again if you keep the list) |
 | `'open'`              | `AgentHelloResult` (fires on every successful (re)connect) |
-| `'close'`             | `null` (fires when the WebSocket closes; the client will reconnect with exponential backoff) |
+| `'close'`             | `null` (fires when the WebSocket closes; see below) |
 
 ## Reconnect behavior
 
-If the connection drops (agent quits, network blip, machine sleep), the client schedules a reconnect with delays starting at `reconnectInitialDelayMs` and doubling up to `reconnectMaxDelayMs`. On a successful reconnect, the client re-runs `agent.hello` and emits `'open'` — but **the pending `Promise`s from before the disconnect are not retried**; they will reject with `'Not connected'` and your code is responsible for resubmitting if needed.
+When the connection closes, for example because the agent quits or installs an update, the client connects again after `reconnectInitialDelayMs`. If it succeeds, it calls `agent.hello` and emits `'open'`. If it cannot reach the agent at that moment, it does not try again. If no `'open'` follows a `'close'`, call `connect()` again. The delay doubles, up to `reconnectMaxDelayMs`, when connections open and close again before `agent.hello` succeeds.
+
+Requests that were waiting when the connection closed are not sent again. They reject after `handshakeTimeoutMs`. A new request rejects with `Not connected` until the connection is back.
 
 ## Error handling
 
@@ -141,7 +160,7 @@ try {
     await pa.print({ ... })
 } catch (e) {
     if (e instanceof RpcError && e.code === -32001) {
-        // PrinterNotFound — printer was removed or renamed
+        // PrinterNotFound: the printer was removed or renamed
     }
 }
 ```

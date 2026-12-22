@@ -1,30 +1,32 @@
 # Web Print Agent
 
-A Windows tray agent (.NET 8) that exposes a `wss://` JSON-RPC API on `localhost`, so paired HTTPS web pages can list local printers and silent-print PDFs without going through the browser dialog.
+A Windows tray agent that exposes a `wss://` JSON-RPC API on `localhost`, so that the web pages you authorize can list the local printers and print PDFs without the browser dialog.
 
 ```
 +------------------------------------+         +-----------------------------------+
 |  Web page (https://app.example.com)|         |  Windows desktop                  |
 |                                    |         |                                   |
 |  await pa.getLocalPrinters()       | <-----> |  PrintAgent.exe (system tray)     |
-|  await pa.print({ pdfBase64, ... })|  wss:// |    Kestrel + self-signed cert     |
-|                                    |  127.   |    Origin pairing prompt          |
+|  await pa.print({ pdfBase64, ... })|  wss:// |    TLS WebSocket server           |
+|                                    |  127.   |    Authorization prompt           |
 |  printagent-client.js              |  0.0.1: |    SumatraPDF (silent printing)   |
 +------------------------------------+  8443+  +-----------------------------------+
 ```
 
-## Who is this wiki for?
+## Pages
 
-- **End users** installing the agent on a workstation: see [Installation](Installation) and [Using the Agent](Using-the-Agent).
-- **Web developers** integrating the agent into a web application: see [JavaScript Client](JavaScript-Client). For non-JavaScript clients (or to understand the wire protocol), see [JSON-RPC Protocol](JSON-RPC-Protocol).
-- **System administrators** customizing behavior: see [Configuration](Configuration).
-- **Anyone hitting an issue**: see [Troubleshooting](Troubleshooting).
+- [Installation](Installation) and [Using the Agent](Using-the-Agent), to install the agent on a computer and use it.
+- [JavaScript Client](JavaScript-Client), to print from a web application. [JSON-RPC Protocol](JSON-RPC-Protocol) describes the messages, for a client in another language.
+- [Configuration](Configuration), to change the behavior of the agent.
+- [Troubleshooting](Troubleshooting), when something does not work.
 
-## How it works in three steps
+This wiki describes version 0.2.0 and later. Versions 0.1.x were a .NET application with another installer: see [Installation](Installation#coming-from-01x) before you replace one.
 
-1. The user installs the agent once. A self-signed certificate is added to the user's *Trusted Root* store so browsers accept `wss://localhost`.
-2. A web page imports the bundled TypeScript client and calls `connect()`. The first time a given origin connects, the agent shows a Windows prompt asking the user to authorize that origin.
-3. Once paired, the page can list installed printers, send PDF jobs, and receive asynchronous events (`job.statusChanged`, `printers.changed`).
+## How it works
+
+1. The user installs the agent. At its first start it creates a certificate for `localhost` and asks Windows to trust it, so that browsers accept `wss://127.0.0.1`.
+2. A web page imports the TypeScript client and calls `connect()`. The first time a site connects, the agent asks the user to allow or refuse it.
+3. An allowed site can list the printers, print PDFs and receive events (`job.statusChanged`, `printers.changed`).
 
 ## Source
 

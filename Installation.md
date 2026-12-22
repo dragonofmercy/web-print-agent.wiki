@@ -1,41 +1,48 @@
 # Installation
 
-Web Print Agent is a per-user Windows application. Installation does not require admin elevation.
+Web Print Agent is installed for the current Windows user, without administrator rights.
 
 ## Requirements
 
 - Windows 10 or 11, x64
-- ~100 MB of free disk space (the agent ships its own .NET runtime and a vendored copy of SumatraPDF)
-- A modern browser (any Chromium- or Firefox-based browser is fine) for the web pages that will talk to the agent
+- About 40 MB of free disk space
+- A recent browser
+
+## Coming from 0.1.x
+
+**Uninstall 0.1.x before installing 0.2.0.** Versions 0.1.x used another installer and do not update to 0.2.0 by themselves. Their uninstaller deletes `%APPDATA%\PrintAgent`, which the new version also uses: in the other order, it would remove the authorized sites and the certificate of the new version.
+
+Your sites are not carried over. Each one asks for its authorization again.
 
 ## Install
 
-1. Download `PrintAgentSetup.exe` from the [Releases page](https://github.com/dragonofmercy/web-print-agent/releases).
-2. Run it. The Velopack installer extracts files under `%LOCALAPPDATA%\PrintAgent\` and launches the agent automatically.
-3. The first time the agent starts, it generates a self-signed certificate (`CN=localhost`) and asks Windows to add it to your **Trusted Root Certification Authorities** store. You will see a Windows security prompt — click **Yes**. Without this step, browsers will refuse to open `wss://127.0.0.1`.
-4. The tray icon appears in the notification area. The agent is now listening on the first free port in `8443-8447`.
+1. Download `PrintAgent-<version>-setup.exe` from the [releases page](https://github.com/dragonofmercy/web-print-agent/releases/latest).
+2. Run it. The files go to `%LOCALAPPDATA%\Programs\PrintAgent`, and a shortcut to the Start menu. The last page offers to launch the agent.
+3. At its first start, the agent creates a certificate for `localhost` and Windows asks whether to trust it. Answer **Yes**: without it, browsers refuse to connect to `wss://127.0.0.1`. If you answer No, Windows asks again at the next start.
+4. The icon appears in the notification area. Click it to open the panel: the Status page shows the listening address, for example `wss://127.0.0.1:8443`.
 
-A startup shortcut is also created in your Startup folder, so the agent launches automatically with each Windows session.
+The setup is not signed with an Authenticode certificate, so SmartScreen can warn about an unknown publisher and an antivirus can flag it by mistake. Download it from the releases page only.
 
-## First-run sanity check
+The agent does not start with Windows by default. You can turn it on in the settings of the panel.
 
-Right-click the tray icon and choose **Status…**. You should see something like:
+For an unattended installation, run the setup with `/S`. It does not start the agent, and the certificate question appears at the first start.
 
-> Web Print Agent is listening on wss://127.0.0.1:8443
+## Updates
 
-If you get **Web Print Agent is not running** instead, see [Troubleshooting](Troubleshooting#agent-not-listening).
+An installed agent looks for a new version 30 seconds after it starts, then every 6 hours. It downloads the setup, checks its signature and shows a notification. A click on the notification installs the update and restarts the agent. If you do not click it, the update is installed the next time the agent starts.
 
-## Updating
+You can also use **Check for updates** in the menu of the tray icon, or run a newer setup by hand. The authorized sites and the settings are kept.
 
-Updates are delivered via Velopack's release feed. The agent does not auto-update by default; download a newer `PrintAgentSetup.exe` from Releases and run it. Velopack handles the in-place upgrade.
+To stop the automatic updates, turn them off in the settings of the panel. **Check for updates** still works.
 
 ## Uninstall
 
-Open **Settings > Apps > Installed apps**, find **Web Print Agent** (Publisher: *DragonOfMercy*), click **Uninstall**.
+Open **Settings > Apps > Installed apps** in Windows, find **Web Print Agent** and click **Uninstall**. For an unattended uninstallation, run `%LOCALAPPDATA%\Programs\PrintAgent\Uninstall.exe /S`.
 
-The uninstaller:
+This removes:
 
-- Removes the application files from `%LOCALAPPDATA%\PrintAgent\`
-- Removes the startup shortcut
-- Removes the self-signed certificate from your Trusted Root store
-- Leaves your `%APPDATA%\PrintAgent\` folder in place (logs, authorized-origins list, certificate file). Delete it manually if you want a clean slate.
+- the program, its shortcut and its `appsettings.json`
+- the start with Windows
+- the certificate, after a confirmation from Windows, which also appears in silent mode
+- `%APPDATA%\PrintAgent`, with the authorized sites and the logs
+- the downloaded updates

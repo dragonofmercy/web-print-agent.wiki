@@ -3,25 +3,23 @@
 A Windows tray agent that exposes a `wss://` JSON-RPC API on `localhost`, so that the web pages you authorize can list the local printers and print PDFs without the browser dialog.
 
 ```mermaid
-flowchart LR
+flowchart TB
     subgraph browser["Browser"]
-        page["Web page<br/>https://app.example.com"]
-        client["printagent-client.js"]
-        page -->|"getLocalPrinters(), print()"| client
+        page["Web page<br/>+ printagent-client.js"]
     end
 
     subgraph desktop["Windows desktop"]
-        agent["PrintAgent.exe<br/>TLS WebSocket server"]
-        prompt{"Site allowed<br/>by the user?"}
-        sumatra["SumatraPDF<br/>silent printing"]
+        agent["PrintAgent.exe"]
+        prompt{"Site<br/>allowed?"}
+        sumatra["SumatraPDF"]
         printer[("Printer")]
         agent --> prompt
         prompt -->|"yes"| sumatra
         sumatra --> printer
     end
 
-    client <-->|"wss://127.0.0.1:8443<br/>JSON-RPC"| agent
-    prompt -.->|"no: error -32000"| client
+    page <-->|"wss://127.0.0.1:8443"| agent
+    prompt -.->|"no: error"| page
 ```
 
 ## Pages

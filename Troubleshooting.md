@@ -26,6 +26,7 @@ A Windows message gives the reason. The panel needs OpenGL, which can be missing
 ## The authorization prompt does not appear
 
 - After a refusal or a prompt without an answer, the site is refused for 5 minutes without a prompt. Wait, or quit the agent and launch it again.
+- Three prompts at most are open at the same time. Answer one of them, then connect again.
 - For a page in an `<iframe>`, the site is the one of the iframe.
 - The prompt opens above the other windows, on the computer where the agent runs.
 

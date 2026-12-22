@@ -25,7 +25,7 @@ The setup is not signed with an Authenticode certificate, so SmartScreen can war
 
 The agent does not start with Windows by default. You can turn it on in the settings of the panel.
 
-For an unattended installation, run the setup with `/S`. It does not start the agent, and the certificate question appears at the first start.
+For an unattended installation, run the setup with `/S`. It starts the agent again if it was running. Otherwise it does not start it, and the certificate question appears at the first start.
 
 ## Updates
 

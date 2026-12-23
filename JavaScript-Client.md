@@ -21,6 +21,14 @@ The client has no runtime dependencies. It expects a browser environment with `W
 
 > **The page must be served over HTTPS.** The agent refuses `http://` sites by default. For local development, serve the page over HTTPS too, or set `AllowInsecureOrigins` in [appsettings.json](Configuration).
 
+## Permission of the browser
+
+Recent browsers ask the user before a site can reach a program on the same computer. Chrome does it for WebSockets since version 147, and Edge uses the same engine. Firefox has a similar permission. This question comes from the browser, in addition to the authorization prompt of the agent.
+
+- The client waits 3 seconds for each port, so `connect()` can reject while the user reads the question. Call it again once the user has allowed the access, for example from a button.
+- A page in an `<iframe>` from another site needs the permission of the page around it: `<iframe allow="loopback-network">`, or `allow="local-network-access"` before Chrome 145. With nested iframes, each one needs it.
+- In a company, the policy `LoopbackNetworkAllowedForUrls` of [Chrome](https://chromeenterprise.google/policies/loopback-network-allowed-for-urls/) and [Edge](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/loopbacknetworkallowedforurls) allows chosen sites without the question.
+
 ## Quick start
 
 ```ts

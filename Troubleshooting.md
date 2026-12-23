@@ -18,6 +18,7 @@ A Windows message gives the reason. The panel needs OpenGL, which can be missing
 **Symptom:** the console of the browser shows `WebSocket connection to 'wss://127.0.0.1:8443/ws' failed`, and `connect()` rejects with `Unable to reach PrintAgent on any port`.
 
 - Check that the agent runs, and its address on the Status page of the panel.
+- Chrome, Edge and Firefox can ask whether the site may access other apps and services on this device. Allow it, then try again. If it was blocked, click the icon at the left of the address of the site and change the permission. For a page in an `<iframe>`, see [Permission of the browser](JavaScript-Client#permission-of-the-browser).
 - Open that address with `https://` in the browser, for example `https://127.0.0.1:8443/`. It must show `PrintAgent` without a certificate warning. If there is a warning, the certificate is not trusted: quit the agent, launch it again and answer **Yes** to Windows.
 - If that does not help, quit the agent, delete `cert.der` in `%APPDATA%\PrintAgent` and launch it again. It creates a new certificate, and Windows asks whether to remove the old one and trust the new one.
 - The agent refuses the connection (HTTP status 403) if the page is served over `http://`, unless `AllowInsecureOrigins` is `true`, or if the client sends no `Origin` header, which is the case of most tools other than browsers.

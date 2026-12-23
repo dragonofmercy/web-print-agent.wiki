@@ -22,7 +22,7 @@ A right-click opens a menu:
 - **Authorized sites** lists the sites that can print. **Remove** takes one away, **Remove all** takes them all away, both after a confirmation. It takes effect at once, even if the page is connected. Prints that are already queued still come out. The site has to ask again to print.
 - **Settings** has **Start with Windows** (off by default), **Automatic updates** (on by default), the logs and the version.
 
-The panel is in English or French, like Windows, and follows its light or dark theme.
+The panel is in English or French, like Windows. It is always light, even when Windows uses its dark theme.
 
 ## The authorization prompt
 

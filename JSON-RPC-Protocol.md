@@ -52,14 +52,14 @@ Call `agent.hello` first. If the site is not authorized yet, the agent shows the
 **Request:**
 
 ```json
-{ "jsonrpc": "2.0", "id": 1, "method": "agent.hello", "params": { "clientVersion": "0.2.0" } }
+{ "jsonrpc": "2.0", "id": 1, "method": "agent.hello", "params": { "clientVersion": "1.0.0" } }
 ```
 
 **Result:**
 
 ```json
 {
-  "agentVersion": "0.2.0",
+  "agentVersion": "1.0.0",
   "capabilities": ["getLocalPrinters", "print", "getJobStatus"],
   "jobEventsSupported": true
 }
@@ -105,7 +105,7 @@ The site then gets the same error without a prompt for 5 minutes. A site removed
 | `Available` | The state cannot be read, for example when a print server does not answer. |
 | `Unknown` | Another state, such as an error or a lack of paper. |
 
-`paperSizes` and `bins` come from the driver and can be empty. `bins` exists since 0.2.0.
+`paperSizes` and `bins` come from the driver and can be empty. `bins` exists since 1.0.0.
 
 ### `print`
 
@@ -143,7 +143,7 @@ The site then gets the same error without a prompt for 5 minutes. A site removed
 
 `paperSize` and `bin` accept 1 to 64 characters, accents and no-break spaces included: send the name exactly as `getLocalPrinters` returns it. Commas, semicolons, control characters and a leading `-` are refused, so a paper size or a tray whose name has a comma or a semicolon cannot be used by name. Such a tray can still be chosen by the number its driver gives it (`DC_BINS` in the Windows function `DeviceCapabilities`). An invalid option is refused with `InvalidParams`, except `orientation`.
 
-`duplex`, `bin`, `pages` and `scale` exist since 0.2.0. Older agents ignore them.
+`duplex`, `bin`, `pages` and `scale` exist since 1.0.0. Older agents ignore them.
 
 **Result:**
 

@@ -29,7 +29,7 @@ flowchart TB
 - [Configuration](Configuration), to change the behavior of the agent.
 - [Troubleshooting](Troubleshooting), when something does not work.
 
-This wiki describes version 0.2.0 and later.
+This wiki describes version 1.0.0 and later.
 
 ## How it works
 

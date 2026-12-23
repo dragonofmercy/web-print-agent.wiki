@@ -26,7 +26,7 @@ The setup does not create this file. To change a default, create `appsettings.js
 | `PairingPromptTimeoutSeconds` | `int` | `60` | Without an answer within this time, the authorization is refused. |
 | `PairingRefusalCooldownMinutes` | `int` | `5` | After a refusal, the site is refused without a prompt for this time. |
 | `AllowInsecureOrigins` | `bool` | `false` | `true` also accepts `http://` sites, which still need an authorization. **For local development only.** |
-| `LogLevel` | `string` | `"Information"` | `Verbose`, `Debug`, `Information`, `Warning`, `Error` or `Fatal`. |
+| `LogLevel` | `string` | `"Information"` | `Verbose`, `Debug`, `Information`, `Warning`, `Error` or `Fatal`. `Verbose` is the same as `Debug`. |
 | `Language` | `string` | `"auto"` | `"en"` or `"fr"`, also with a region (`"fr-CH"`). `"auto"` or another value follows Windows. |
 | `UpdateCheckIntervalHours` | `int` | `6` | Time between two checks for updates. |
 | `UpdateInitialDelaySeconds` | `int` | `30` | Time between the start of the agent and the first check. |

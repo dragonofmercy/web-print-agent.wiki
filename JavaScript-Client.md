@@ -112,7 +112,7 @@ interface PrintOptions {
 }
 ```
 
-`duplex`, `bin`, `pages` and `scale` need agent 0.2.0 or later. An older agent ignores them, so check `agentVersion` when they matter. The [protocol page](JSON-RPC-Protocol#print) has the accepted values: a paper size or tray name with a comma, or longer than 64 characters, is refused. An invalid one rejects with code -32602.
+`duplex`, `bin`, `pages` and `scale` need agent 0.2.0 or later. An older agent ignores them, so check `agentVersion` when they matter. The [protocol page](JSON-RPC-Protocol#print) has the accepted values: a paper size or tray name with a comma or a semicolon, or longer than 64 characters, is refused. An invalid one rejects with code -32602.
 
 Resolves with a `jobId` once the agent has accepted the request. The document is printed afterwards: listen to `job.statusChanged` to follow it.
 

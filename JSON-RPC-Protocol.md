@@ -140,7 +140,7 @@ The site then gets the same error without a prompt for 5 minutes. A site removed
 | `pages` | Pages from 1 to 99999 and ranges, separated by commas without spaces. 64 characters at most. | All the pages |
 | `scale` | `fit` (to the paper), `shrink` (only pages that are too large), `noscale` (real size). | Chosen by the print engine |
 
-`paperSize` and `bin` accept 1 to 64 characters, accents and no-break spaces included: send the name exactly as `getLocalPrinters` returns it. Commas, control characters and a leading `-` are refused, so a paper size or a tray whose name has a comma cannot be used by name. Such a tray can still be chosen by the number its driver gives it (`DC_BINS` in the Windows function `DeviceCapabilities`). An invalid option is refused with `InvalidParams`, except `orientation`.
+`paperSize` and `bin` accept 1 to 64 characters, accents and no-break spaces included: send the name exactly as `getLocalPrinters` returns it. Commas, semicolons, control characters and a leading `-` are refused, so a paper size or a tray whose name has a comma or a semicolon cannot be used by name. Such a tray can still be chosen by the number its driver gives it (`DC_BINS` in the Windows function `DeviceCapabilities`). An invalid option is refused with `InvalidParams`, except `orientation`.
 
 `duplex`, `bin`, `pages` and `scale` exist since 0.2.0. Older agents ignore them.
 

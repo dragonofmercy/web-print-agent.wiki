@@ -44,6 +44,7 @@ The agent keeps its data in `%APPDATA%\PrintAgent`:
 | File or folder | Contents |
 |----------------|----------|
 | `config.json` | The settings below. |
+| `config.json.bad` | A copy of `config.json`, made when the agent could not read its contents and had to start from the defaults. |
 | `cert.der` | The certificate for `localhost`. If you delete it, the agent creates another one at its next start. |
 | `key.dpapi` | The private key of the certificate, encrypted for your Windows user. |
 | `logs\` | One text file per day. The last 14 are kept. |

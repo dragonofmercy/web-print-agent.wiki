@@ -20,7 +20,7 @@ A right-click opens a menu:
 - **Status** shows the listening address, the version and the updates. Below, the latest prints have their time, site, printer and result, with the error of a failed one. The list holds the last 50 prints since the agent started. It is not saved.
 - **Printers** shows each installed printer, its state and which one is the default. **Test page** prints a page on it.
 - **Authorized sites** lists the sites that can print. **Remove** takes one away, **Remove all** takes them all away, both after a confirmation. It takes effect at once, even if the page is connected. Prints that are already queued still come out. The site has to ask again to print.
-- **Settings** has **Start with Windows** (off by default), **Automatic updates** (on by default), the logs and the version.
+- **Settings** has **Start with Windows** (off by default), **Automatic updates** (on by default), the logs and the version. **About** has links to the repository and the releases. A click on the name of the agent, at the top left of the panel, opens it too.
 
 The panel is in English or French, like Windows. It is always light, even when Windows uses its dark theme.
 

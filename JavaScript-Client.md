@@ -34,14 +34,15 @@ const hello = await pa.connect()
 const printers = await pa.getLocalPrinters()
 const myPrinter = printers.find(p => p.isDefault) ?? printers[0]
 
+// Before print(): the first events can arrive before its answer.
+pa.on('job.statusChanged', (event) => {
+    console.log(event.jobId, event.status, event.error)
+})
+
 const { jobId } = await pa.print({
     printerName: myPrinter.name,
     pdfBase64: await fileToBase64(pdfFile),
     options: { copies: 1, paperSize: 'A4', orientation: 'portrait' }
-})
-
-pa.on('job.statusChanged', (event) => {
-    if (event.jobId === jobId) console.log(event.status)
 })
 ```
 
@@ -114,7 +115,7 @@ interface PrintOptions {
 
 `duplex`, `bin`, `pages` and `scale` need agent 1.0.0 or later. An older agent ignores them, so check `agentVersion` when they matter. The [protocol page](JSON-RPC-Protocol#print) has the accepted values: a paper size or tray name with a comma or a semicolon, or longer than 64 characters, is refused. An invalid one rejects with code -32602.
 
-Resolves with a `jobId` once the agent has accepted the request. The document is printed afterwards: listen to `job.statusChanged` to follow it.
+Resolves with a `jobId` once the agent has accepted the request. The document is printed afterwards: listen to `job.statusChanged` to follow it, and add the listener before you call `print`.
 
 ```ts
 // A label at its real size

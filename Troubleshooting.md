@@ -62,6 +62,7 @@ The state comes from the Windows spooler, and many drivers do not report it well
 ## An update does not install
 
 - `Could not check for updates`: the logs give the reason. A copy that was not installed by the setup cannot update itself.
+- `A print job is running. The update will be applied later.`: wait for the end of the print, then click **Install** on the Status page.
 - An automatic installation is tried only once per version. If it failed, use **Check for updates**, then **Install**, or run the new setup by hand.
 
 ## Reporting an issue

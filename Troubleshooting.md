@@ -21,6 +21,7 @@ A Windows message gives the reason. The panel needs OpenGL, which can be missing
 - Open that address with `https://` in the browser, for example `https://127.0.0.1:8443/`. It must show `PrintAgent` without a certificate warning. If there is a warning, the certificate is not trusted: quit the agent, launch it again and answer **Yes** to Windows.
 - If that does not help, quit the agent, delete `cert.der` in `%APPDATA%\PrintAgent` and launch it again. It creates a new certificate, and Windows asks whether to remove the old one and trust the new one.
 - The agent refuses the connection (HTTP status 403) if the page is served over `http://`, unless `AllowInsecureOrigins` is `true`, or if the client sends no `Origin` header, which is the case of most tools other than browsers.
+- HTTP status 429 means that the site is not authorized yet and already has 4 open connections, for example in several tabs. Allow the site or close the other tabs.
 - HTTP status 503 means that 32 connections are already open.
 
 ## The authorization prompt does not appear

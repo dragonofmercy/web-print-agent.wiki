@@ -16,6 +16,7 @@ The agent checks the `Origin` header before it accepts the WebSocket:
 |-------------|------|
 | 400 | The request is not a WebSocket upgrade. |
 | 403 | No `Origin` header, an invalid one, or an `http://` one while `AllowInsecureOrigins` is `false`. |
+| 429 | The site is not authorized yet and already has 4 open connections. |
 | 503 | `MaxActiveConnections` connections (32 by default) are already open. |
 
 ## Messages

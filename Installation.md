@@ -8,12 +8,6 @@ Web Print Agent is installed for the current Windows user, without administrator
 - About 40 MB of free disk space
 - A recent browser
 
-## Coming from 0.1.x
-
-**Uninstall 0.1.x before installing 0.2.0.** Versions 0.1.x used another installer and do not update to 0.2.0 by themselves. Their uninstaller deletes `%APPDATA%\PrintAgent`, which the new version also uses: in the other order, it would remove the authorized sites and the certificate of the new version.
-
-Your sites are not carried over. Each one asks for its authorization again.
-
 ## Install
 
 1. Download `PrintAgent-<version>-setup.exe` from the [releases page](https://github.com/dragonofmercy/web-print-agent/releases/latest).
